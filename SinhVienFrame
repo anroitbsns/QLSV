@@ -1,0 +1,113 @@
+package view;
+
+import dao.SinhVienDAO;
+import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+
+public class SinhVienFrame extends JFrame {
+    private JTextField txtMaSV, txtHoTen, txtNgaySinh, txtEmail, txtSearch;
+    private JComboBox<String> cboGioiTinh;
+    private JTable table;
+    private DefaultTableModel model;
+    private SinhVienDAO dao = new SinhVienDAO();
+
+    public SinhVienFrame() {
+        setTitle("Quản Lý Sinh Viên");
+        setSize(800, 500);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLayout(new BorderLayout(10, 10));
+
+        JPanel pnlForm = new JPanel(new GridLayout(3, 4, 10, 10));
+        pnlForm.setBorder(BorderFactory.createTitledBorder("Thông tin sinh viên"));
+
+        txtMaSV = new JTextField();
+        txtHoTen = new JTextField();
+        txtNgaySinh = new JTextField();
+        cboGioiTinh = new JComboBox<>(new String[]{"Nam", "Nữ", "Khác"});
+        txtEmail = new JTextField();
+
+        pnlForm.add(new JLabel("Mã SV:")); pnlForm.add(txtMaSV);
+        pnlForm.add(new JLabel("Họ Tên:")); pnlForm.add(txtHoTen);
+        pnlForm.add(new JLabel("Ngày Sinh (yyyy-mm-dd):")); pnlForm.add(txtNgaySinh);
+        pnlForm.add(new JLabel("Giới Tính:")); pnlForm.add(cboGioiTinh);
+        pnlForm.add(new JLabel("Email:")); pnlForm.add(txtEmail);
+
+        JPanel pnlActions = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        JButton btnThem = new JButton("Thêm");
+        JButton btnSua = new JButton("Sửa");
+        JButton btnXoa = new JButton("Xóa");
+        JButton btnLamMoi = new JButton("Làm mới");
+        txtSearch = new JTextField(15);
+        JButton btnTim = new JButton("Tìm kiếm");
+
+        pnlActions.add(btnThem); pnlActions.add(btnSua);
+        pnlActions.add(btnXoa); pnlActions.add(btnLamMoi);
+        pnlActions.add(new JLabel("| Tìm:")); pnlActions.add(txtSearch); pnlActions.add(btnTim);
+
+        JPanel pnlTop = new JPanel(new BorderLayout());
+        pnlTop.add(pnlForm, BorderLayout.CENTER);
+        pnlTop.add(pnlActions, BorderLayout.SOUTH);
+        add(pnlTop, BorderLayout.NORTH);
+
+        model = new DefaultTableModel(new String[]{"Mã SV", "Họ Tên", "Ngày Sinh", "Giới Tính", "Email"}, 0);
+        table = new JTable(model);
+        add(new JScrollPane(table), BorderLayout.CENTER);
+
+        loadData();
+
+        table.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                int r = table.getSelectedRow();
+                if (r >= 0) {
+                    txtMaSV.setText(model.getValueAt(r, 0).toString());
+                    txtHoTen.setText(model.getValueAt(r, 1).toString());
+                    txtNgaySinh.setText(model.getValueAt(r, 2) != null ? model.getValueAt(r, 2).toString() : "");
+                    cboGioiTinh.setSelectedItem(model.getValueAt(r, 3));
+                    txtEmail.setText(model.getValueAt(r, 4) != null ? model.getValueAt(r, 4).toString() : "");
+                }
+            }
+        });
+
+        btnThem.addActionListener(e -> {
+            if (dao.insert(txtMaSV.getText(), txtHoTen.getText(), txtNgaySinh.getText(), cboGioiTinh.getSelectedItem().toString(), txtEmail.getText())) {
+                JOptionPane.showMessageDialog(this, "Thêm thành công!");
+                loadData();
+            } else JOptionPane.showMessageDialog(this, "Lỗi thêm dữ liệu!");
+        });
+
+        btnSua.addActionListener(e -> {
+            if (dao.update(txtMaSV.getText(), txtHoTen.getText(), txtNgaySinh.getText(), cboGioiTinh.getSelectedItem().toString(), txtEmail.getText())) {
+                JOptionPane.showMessageDialog(this, "Cập nhật thành công!");
+                loadData();
+            } else JOptionPane.showMessageDialog(this, "Lỗi cập nhật!");
+        });
+
+        btnXoa.addActionListener(e -> {
+            if (JOptionPane.showConfirmDialog(this, "Xóa sinh viên này?") == JOptionPane.YES_OPTION) {
+                if (dao.delete(txtMaSV.getText())) {
+                    JOptionPane.showMessageDialog(this, "Đã xóa!");
+                    loadData();
+                }
+            }
+        });
+
+        btnLamMoi.addActionListener(e -> {
+            txtMaSV.setText(""); txtHoTen.setText(""); txtNgaySinh.setText(""); txtEmail.setText(""); txtSearch.setText("");
+            loadData();
+        });
+
+        btnTim.addActionListener(e -> {
+            model.setRowCount(0);
+            for (Object[] row : dao.search(txtSearch.getText())) model.addRow(row);
+        });
+    }
+
+    private void loadData() {
+        model.setRowCount(0);
+        for (Object[] row : dao.getAll()) model.addRow(row);
+    }
+}
