@@ -1,0 +1,45 @@
+package view;
+
+import java.awt.*;
+import javax.swing.*;
+
+public class MainFrame extends JFrame {
+    public MainFrame() {
+        setTitle("HỆ THỐNG QUẢN LÝ SINH VIÊN");
+        setSize(500, 350);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout(10, 10));
+
+        JLabel lblTitle = new JLabel("CHƯƠNG TRÌNH QUẢN LÝ SINH VIÊN", JLabel.CENTER);
+        lblTitle.setFont(new Font("Arial", Font.BOLD, 18));
+        lblTitle.setForeground(new Color(0, 102, 204));
+        lblTitle.setBorder(BorderFactory.createEmptyBorder(20, 0, 10, 0));
+        add(lblTitle, BorderLayout.NORTH);
+
+        JPanel pnlButtons = new JPanel(new GridLayout(3, 1, 15, 15));
+        pnlButtons.setBorder(BorderFactory.createEmptyBorder(20, 80, 40, 80));
+
+        JButton btnSV = new JButton("1. Quản Lý Thông Tin Sinh Viên");
+        JButton btnMH = new JButton("2. Quản Lý Danh Mục Môn Học");
+        JButton btnDiem = new JButton("3. Quản Lý Điểm Thi & Kết Quả");
+
+        Font btnFont = new Font("Arial", Font.BOLD, 13);
+        btnSV.setFont(btnFont);
+        btnMH.setFont(btnFont);
+        btnDiem.setFont(btnFont);
+
+        btnSV.addActionListener(e -> new SinhVienFrame().setVisible(true));
+        btnMH.addActionListener(e -> new MonHocFrame().setVisible(true));
+        btnDiem.addActionListener(e -> new DiemFrame().setVisible(true));
+
+        pnlButtons.add(btnSV);
+        pnlButtons.add(btnMH);
+        pnlButtons.add(btnDiem);
+        add(pnlButtons, BorderLayout.CENTER);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new MainFrame().setVisible(true));
+    }
+}
